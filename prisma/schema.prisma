@@ -1,0 +1,42 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  tgId      BigInt   @unique
+  username  String?
+  firstName String?
+  createdAt DateTime @default(now())
+
+  betsOffered Bet[] @relation("OfferedBy")
+  betsChosen  Bet[] @relation("ChosenBy")
+}
+
+model Bet {
+  id           Int       @id @default(autoincrement())
+  chatId       BigInt
+  createdAt    DateTime  @default(now())
+
+  matchTitle   String
+  underdogName String
+  oddsUnderdog Float
+  oddsFavorite Float
+
+  offeredById  Int
+  offeredBy    User      @relation("OfferedBy", fields: [offeredById], references: [id])
+
+  chosenById   Int?
+  chosenBy     User?     @relation("ChosenBy", fields: [chosenById], references: [id])
+
+  chosenSide   String?
+  status       String    @default("OPEN")
+  winnerSide   String?
+
+  stake        Float     @default(1.0)
+}
